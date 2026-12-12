@@ -1,0 +1,11 @@
+node_modules/
+example.html
+example-embedded.html
+example-slides.html
+example.md
+example_files/
+example-slides_files/
+_site/
+.quarto/
+*.log
+.DS_Store

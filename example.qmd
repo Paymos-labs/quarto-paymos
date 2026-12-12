@@ -1,0 +1,45 @@
+---
+title: "Paymos Crypto Payments for Quarto"
+subtitle: "Interactive crypto payment buttons, sponsorship cards, and checkout links"
+format:
+  html:
+    toc: true
+  revealjs:
+    slide-number: true
+  gfm: default
+paymos:
+  api-key: pk_test_demo12345678
+  project-id: prj_demo12345678
+  currency: USD
+  mode: iframe
+  accent-color: "#ff6b35"
+  text-color: "#ffffff"
+  radius: 16
+  auto-close-delay: 2500
+  haptics: true
+---
+
+## Fixed-Price Product Button (`price-id`)
+
+Use a server-side `price-id` from **Paymos Dashboard → Low-Code → Prices** for digital books, datasets, and fixed plans so Paymos resolves the exact amount and currency on the server:
+
+{{< paymos-button price-id="price_ebook_edition" label="Buy Digital Edition" fallback-url="https://paymos.io/terminal?key=pk_test_demo12345678&pid=prj_terminal_demo1234" >}}
+
+## Open-Amount Sponsorship Button (`amount` + `pos-url`)
+
+Enable **Allow open amounts** on your Paymos Low-Code project for research sponsorships, tips, or donations (note: a Paymos Terminal uses its own Terminal project ID):
+
+{{< paymos-button amount="15.00" currency="USD" label="Sponsor This Research" pos-url="https://paymos.io/terminal?key=pk_test_demo12345678&pid=prj_terminal_demo1234" >}}
+
+## Styled Payment Card (`paymos-card`)
+
+Embed a self-contained payment or sponsorship card inside technical books, tutorials, or RevealJS closing slides:
+
+{{< paymos-card title="Reproducible Data Science Handbook" description="Includes full Quarto source notebooks, benchmark datasets, and lifetime errata updates." price-display="$29 USD" badge="USDT · USDC · XAUT" price-id="price_handbook_pro" label="Unlock Handbook" width="full" fallback-url="https://paymos.io/terminal?key=pk_test_demo12345678&pid=prj_terminal_demo1234" >}}
+
+## Hosted Checkout & Terminal Links (`paymos-link`)
+
+Render native links across HTML, RevealJS, PDF, Typst, DOCX, EPUB, and Markdown:
+
+- Terminal link (opens in a new tab): {{< paymos-link url="https://paymos.io/terminal?key=pk_test_demo12345678&pid=prj_terminal_demo1234" label="Open Paymos Crypto Terminal" new-tab="true" >}}
+- Hosted Checkout link: {{< paymos-link url="https://checkout.paymos.io/invoice/inv_demo12345678" label="Pay Hosted Invoice" >}}

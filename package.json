@@ -1,0 +1,39 @@
+{
+  "name": "@paymos/quarto-paymos",
+  "version": "1.0.0",
+  "description": "Official Paymos Crypto Payments Quarto shortcode extension (paymos-button, paymos-card, paymos-link).",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "homepage": "https://paymos.io/docs/widget-sdk",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Paymos-labs/quarto-paymos.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Paymos-labs/quarto-paymos/issues"
+  },
+  "author": "Paymos Labs <alex@paymos.io>",
+  "keywords": [
+    "quarto",
+    "quarto-extension",
+    "quarto-shortcode",
+    "lua",
+    "paymos",
+    "crypto-payments",
+    "stablecoins",
+    "usdt",
+    "usdc"
+  ],
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "devDependencies": {
+    "jsdom": "^25.0.1",
+    "vitest": "^3.0.9"
+  }
+}

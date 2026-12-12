@@ -1,0 +1,200 @@
+/* Paymos Crypto Payments — Quarto Extension Styles v1.0.0 */
+
+:root {
+  --paymos-quarto-bg: #ffffff;
+  --paymos-quarto-border: #e5e7eb;
+  --paymos-quarto-shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 4px 14px rgba(15, 23, 42, 0.04);
+  --paymos-quarto-text: #111827;
+  --paymos-quarto-muted: #4b5563;
+  --paymos-quarto-badge-bg: rgba(255, 107, 53, 0.12);
+  --paymos-quarto-badge-text: #c2410c;
+  --paymos-quarto-fallback-bg: #f9fafb;
+  --paymos-quarto-fallback-border: #d1d5db;
+  --paymos-quarto-link: #c2410c;
+  --paymos-quarto-radius: 14px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paymos-quarto-bg: #161b22;
+    --paymos-quarto-border: #30363d;
+    --paymos-quarto-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+    --paymos-quarto-text: #f3f4f6;
+    --paymos-quarto-muted: #9ca3af;
+    --paymos-quarto-badge-bg: rgba(255, 107, 53, 0.2);
+    --paymos-quarto-badge-text: #ff9f7a;
+    --paymos-quarto-fallback-bg: #1f2937;
+    --paymos-quarto-fallback-border: #374151;
+    --paymos-quarto-link: #ff8a5b;
+  }
+}
+
+/* Explicit Quarto dark mode body toggle overrides prefers-color-scheme */
+body.quarto-light {
+  --paymos-quarto-bg: #ffffff;
+  --paymos-quarto-border: #e5e7eb;
+  --paymos-quarto-shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 4px 14px rgba(15, 23, 42, 0.04);
+  --paymos-quarto-text: #111827;
+  --paymos-quarto-muted: #4b5563;
+  --paymos-quarto-badge-bg: rgba(255, 107, 53, 0.12);
+  --paymos-quarto-badge-text: #c2410c;
+  --paymos-quarto-fallback-bg: #f9fafb;
+  --paymos-quarto-fallback-border: #d1d5db;
+  --paymos-quarto-link: #c2410c;
+}
+
+body.quarto-dark {
+  --paymos-quarto-bg: #161b22;
+  --paymos-quarto-border: #30363d;
+  --paymos-quarto-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+  --paymos-quarto-text: #f3f4f6;
+  --paymos-quarto-muted: #9ca3af;
+  --paymos-quarto-badge-bg: rgba(255, 107, 53, 0.2);
+  --paymos-quarto-badge-text: #ff9f7a;
+  --paymos-quarto-fallback-bg: #1f2937;
+  --paymos-quarto-fallback-border: #374151;
+  --paymos-quarto-link: #ff8a5b;
+}
+
+.paymos-quarto-widget {
+  margin: 0.75rem 0;
+}
+
+.paymos-quarto-widget--inline {
+  display: inline-block;
+  margin: 0 0.25rem;
+  vertical-align: middle;
+}
+
+.paymos-quarto-mount {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+}
+
+.paymos-quarto-mount--full {
+  display: block;
+  width: 100%;
+}
+
+.paymos-quarto-card {
+  display: block;
+  box-sizing: border-box;
+  max-width: 30rem;
+  margin: 1.25rem 0;
+  padding: 1.25rem 1.35rem;
+  border: 1px solid var(--paymos-quarto-border);
+  border-radius: var(--paymos-quarto-radius);
+  background: var(--paymos-quarto-bg);
+  color: var(--paymos-quarto-text);
+  box-shadow: var(--paymos-quarto-shadow);
+  text-align: left;
+}
+
+.paymos-quarto-card--inline {
+  display: inline-block;
+  margin: 0.5rem 0.25rem;
+  vertical-align: middle;
+}
+
+.paymos-quarto-card__header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.paymos-quarto-card__badge {
+  display: inline-block;
+  align-self: flex-start;
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+  background: var(--paymos-quarto-badge-bg);
+  color: var(--paymos-quarto-badge-text);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  line-height: 1.4;
+}
+
+.paymos-quarto-card__title-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.paymos-quarto-card__title {
+  display: block;
+  font-size: 1.075rem;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--paymos-quarto-text);
+}
+
+.paymos-quarto-card__price {
+  display: block;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--paymos-quarto-text);
+  white-space: nowrap;
+}
+
+.paymos-quarto-card__description {
+  display: block;
+  margin: 0.55rem 0 0;
+  font-size: 0.925rem;
+  line-height: 1.5;
+  color: var(--paymos-quarto-muted);
+}
+
+.paymos-quarto-card__action {
+  display: block;
+  margin-top: 1rem;
+}
+
+.paymos-quarto-card__action .paymos-quarto-widget {
+  margin: 0;
+}
+
+.paymos-quarto-card__action .paymos-quarto-mount {
+  display: block;
+}
+
+.paymos-quarto-fallback {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.55rem 0.9rem;
+  border: 1px solid var(--paymos-quarto-fallback-border);
+  border-radius: 10px;
+  background: var(--paymos-quarto-fallback-bg);
+  color: var(--paymos-quarto-muted);
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+
+.paymos-quarto-fallback__link {
+  color: var(--paymos-quarto-link);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.paymos-quarto-fallback__text {
+  color: var(--paymos-quarto-muted);
+}
+
+/* RevealJS presentation ergonomics */
+.reveal .paymos-quarto-card {
+  margin: 1rem auto;
+  font-size: 0.7em;
+}
+
+.reveal .paymos-quarto-mount img.paymos-widget-button__stables {
+  margin: 0;
+  border: 0;
+  box-shadow: none;
+  max-width: none;
+  max-height: none;
+}

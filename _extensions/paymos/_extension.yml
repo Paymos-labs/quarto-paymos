@@ -1,0 +1,7 @@
+title: Paymos Crypto Payments
+author: Paymos Labs
+version: 1.0.0
+quarto-required: ">=1.5.0"
+contributes:
+  shortcodes:
+    - paymos.lua

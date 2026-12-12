@@ -1,0 +1,181 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  lua-tests:
+    name: Lua 5.4 Unit & Security Tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          persist-credentials: false
+
+      - name: Install Lua 5.4
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends lua5.4
+          lua5.4 -v
+
+      - name: Run Lua 5.4 test suite
+        run: lua5.4 tests/test_paymos_lua.lua
+
+  js-tests:
+    name: JavaScript Runtime & DOM Tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6.4.0
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install dev dependencies
+        run: npm ci
+
+      - name: Run Vitest suite
+        run: npm test
+
+  quarto-render:
+    name: Real Quarto Multi-Format Render Integration
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6.4.0
+        with:
+          node-version: '22'
+
+      - name: Setup Quarto CLI
+        uses: quarto-dev/quarto-actions/setup@8a96df13519ee81fd526f2dfca5962811136661b # v2.2.0
+        with:
+          version: release
+
+      - name: Render example.qmd to HTML, embed-resources HTML, RevealJS, and GFM
+        run: |
+          quarto --version
+          quarto render example.qmd --to html
+          quarto render example.qmd --to html -M embed-resources:true --output example-embedded.html
+          quarto render example.qmd --to revealjs --output example-slides.html
+          quarto render example.qmd --to gfm --output example.md
+
+      - name: Assert rendered HTML, embed-resources HTML, RevealJS, and GFM outputs
+        run: |
+          node --input-type=module -e '
+            import fs from "node:fs";
+            import assert from "node:assert/strict";
+
+            const html = fs.readFileSync("example.html", "utf8");
+            assert.match(html, /class="paymos-quarto-mount/, "HTML must include .paymos-quarto-mount");
+            assert.match(html, /class="paymos-quarto-card"/, "HTML must include .paymos-quarto-card");
+            assert.match(html, /paymos-quarto\.js/, "HTML must register paymos-quarto.js dependency");
+            assert.match(html, /paymos-quarto\.css/, "HTML must register paymos-quarto.css dependency");
+            assert.match(html, /rel="noopener noreferrer"/, "HTML new-tab link must set noopener noreferrer");
+
+            const configMatches = [...html.matchAll(/<script type="application\/json" class="paymos-quarto-config"[^>]*>([\s\S]*?)<\/script>/g)];
+            assert.equal(configMatches.length, 3, "Expected 3 serialized widget configs in example.html");
+            for (const m of configMatches) {
+              const raw = m[1];
+              assert.ok(!raw.includes("<"), "Serialized JSON must escape <");
+              const parsed = JSON.parse(raw);
+              assert.match(parsed.mount_id, /^paymos-quarto-mount-\d+$/);
+              assert.match(parsed.options.api_key, /^pk_test_/);
+            }
+
+            const embedded = fs.readFileSync("example-embedded.html", "utf8");
+            assert.match(embedded, /class="paymos-quarto-mount/, "Embedded HTML must include .paymos-quarto-mount");
+            assert.match(embedded, /paymos-quarto-config/, "Embedded HTML must include serialized configs");
+            assert.match(embedded, /PaymosQuarto/, "Embedded HTML must inline paymos-quarto.js runtime");
+
+            const slides = fs.readFileSync("example-slides.html", "utf8");
+            assert.match(slides, /class="paymos-quarto-mount/, "RevealJS must include .paymos-quarto-mount");
+            assert.match(slides, /class="paymos-quarto-card"/, "RevealJS must include .paymos-quarto-card");
+            assert.match(slides, /paymos-quarto\.js/, "RevealJS must register paymos-quarto.js");
+            assert.match(slides, /paymos-quarto\.css/, "RevealJS must register paymos-quarto.css");
+
+            const gfm = fs.readFileSync("example.md", "utf8");
+            assert.ok(!gfm.includes("<script"), "GFM output must never contain raw <script> tags");
+            assert.ok(!gfm.includes("<div"), "GFM output must never contain raw <div> tags");
+            assert.ok(!gfm.includes("<span"), "GFM output must never contain raw <span> tags");
+            assert.ok(!gfm.includes("<a "), "GFM output must never contain raw <a> anchor tags");
+            assert.ok(!gfm.includes("paymos-quarto-mount"), "GFM output must never contain raw HTML mount markup");
+            assert.match(gfm, /\[Open Paymos Crypto Terminal\]\(https:\/\/paymos\.io\/terminal\?key=pk_test_demo12345678&pid=prj_terminal_demo1234\)/, "GFM output must emit pure Markdown terminal link");
+            assert.match(gfm, /\[Pay Hosted Invoice\]\(https:\/\/checkout\.paymos\.io\/invoice\/inv_demo12345678\)/, "GFM output must emit pure Markdown hosted checkout link");
+
+            console.log("Verified HTML, embed-resources HTML, RevealJS, and pure Markdown GFM renders successfully.");
+          '
+
+      - name: Verify fail-closed secret-key rejection, XSS escaping, and valid inline HTML5 phrasing in real Quarto render
+        run: |
+          cat > _ci_secret_test.qmd <<'EOF'
+          ---
+          title: "Secret Key Rejection Test"
+          ---
+
+          {{< paymos-button api-key="sk_live_forbidden123456" price-id="price_test_01" >}}
+          EOF
+
+          if quarto render _ci_secret_test.qmd --to html >_ci_secret_err.log 2>&1; then
+            echo "ERROR: Quarto unexpectedly accepted sk_live_* secret key!"
+            cat _ci_secret_err.log || true
+            exit 1
+          fi
+          grep -qi "Security error" _ci_secret_err.log
+
+          cat > _ci_xss_inline_test.qmd <<'EOF'
+          ---
+          title: "XSS Escaping and Inline Phrasing Test"
+          ---
+
+          Inline button {{< paymos-button api-key="pk_test_demo12345678" price-id="price_inline_1" label="Buy Inline" >}} inside a paragraph.
+
+          Inline card {{< paymos-card api-key="pk_test_demo12345678" price-id="price_inline_2" title="Inline Card" description="Phrasing only" badge="New" price-display="$10" label="Pay" >}} inside a paragraph.
+
+          {{< paymos-card
+            api-key="pk_test_demo12345678"
+            price-id="price_xss_check"
+            title="Book </script><img src=x onerror=alert(1)>"
+            description="Safe & <script>alert(2)</script> copy"
+            badge="<b>Pro</b>"
+            price-display="$10 & <free>"
+            label="Pay </script><svg onload=alert(3)>"
+          >}}
+          EOF
+
+          quarto render _ci_xss_inline_test.qmd --to html
+          node --input-type=module -e '
+            import fs from "node:fs";
+            import assert from "node:assert/strict";
+            const out = fs.readFileSync("_ci_xss_inline_test.html", "utf8");
+            assert.ok(!out.includes("<img src=x onerror=alert(1)>"), "Raw img XSS payload leaked");
+            assert.ok(!out.includes("<script>alert(2)</script>"), "Raw script XSS payload leaked");
+            assert.ok(!out.includes("<svg onload=alert(3)>"), "Raw svg XSS payload leaked");
+            assert.ok(out.includes("\\u003c\\/script\\u003e"), "JSON config must escape </script>");
+            assert.ok(out.includes("&lt;img src=x onerror=alert(1)&gt;"), "Card title must be HTML-escaped");
+            assert.match(out, /<p>Inline button <span class="paymos-quarto-widget paymos-quarto-widget--inline">/, "Inline button must emit phrasing <span> inside <p>");
+            assert.match(out, /<p>Inline card <span class="paymos-quarto-card paymos-quarto-card--inline">/, "Inline card must emit phrasing <span> inside <p>");
+            const inlineCardMatch = out.match(/<span class="paymos-quarto-card paymos-quarto-card--inline">[\s\S]*?<\/span> inside a paragraph\.<\/p>/);
+            assert.ok(inlineCardMatch, "Expected inline card inside paragraph");
+            assert.ok(!inlineCardMatch[0].includes("<div"), "Inline card must not contain <div>");
+            assert.ok(!inlineCardMatch[0].includes("<p"), "Inline card must not contain <p>");
+            console.log("Verified real Quarto fail-closed secret rejection, XSS escaping, and valid inline HTML5 phrasing.");
+          '
+          rm -f _ci_secret_test.qmd _ci_secret_err.log _ci_xss_inline_test.qmd _ci_xss_inline_test.html example-embedded.html
+          rm -rf _ci_xss_inline_test_files
