@@ -1,6 +1,6 @@
 {
   "name": "@paymos/quarto-paymos",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Official Paymos Crypto Payments Quarto shortcode extension (paymos-button, paymos-card, paymos-link).",
   "private": true,
   "type": "module",
